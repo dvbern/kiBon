@@ -1,0 +1,66 @@
+<!--
+  ~ Copyright (C) 2026 DV Bern AG, Switzerland
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU Affero General Public License as
+  ~ published by the Free Software Foundation, either version 3 of the
+  ~ License, or (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU Affero General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU Affero General Public License
+  ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+  -->
+
+<label
+    [for]="selectId"
+    kibGesuchSharedFormLabel
+    [required]="required()"
+    [invalid]="invalid()"
+>
+    <ng-content select="[kibGesuchSharedFormLabelContent]"></ng-content>
+</label>
+<div class="tw:relative">
+    <select
+        #selectInput
+        kibGesuchSharedFormSelect
+        [id]="selectId"
+        [attr.data-test]="dataTest()"
+        [(ngModel)]="value"
+        [compareWith]="compareWith()"
+        (blur)="touch.emit()"
+        [disabled]="disabled()"
+        [required]="required()"
+        [attr.aria-invalid]="showError() || null"
+        [attr.aria-describedby]="showError() ? errorId : null"
+    >
+        @if (emptyOptionLabel(); as label) {
+            <option [ngValue]="null">{{ label }}</option>
+        } @else if (value() === null) {
+            <option [ngValue]="null" disabled hidden></option>
+        }
+        @for (option of options(); track $index) {
+            <option [ngValue]="option.value">{{ option.label }}</option>
+        }
+    </select>
+    <span
+        class="fa fa-angle-down tw:pointer-events-none tw:absolute tw:top-[1rem] tw:right-[1rem] tw:z-[2] tw:text-[1.6rem] tw:text-contrast-darkest"
+        aria-hidden="true"
+    ></span>
+</div>
+<div
+    [id]="errorId"
+    class="tw:block tw:min-h-[3rem] tw:leading-[3rem]"
+    aria-live="polite"
+    aria-atomic="true"
+>
+    @if (showError()) {
+        <kib-gesuch-form-error
+            [errors]="errors() ?? []"
+            [messageOverrides]="errorMessageOverrides()"
+        />
+    }
+</div>

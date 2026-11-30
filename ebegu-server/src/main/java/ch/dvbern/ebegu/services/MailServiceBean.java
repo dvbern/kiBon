@@ -451,6 +451,7 @@ public class MailServiceBean extends AbstractMailServiceBean implements
 			gesuch,
 			"InfoMahnung",
 			messageProvider,
+			true,
 			AntragStatus.values()
 		);
 		if (shouldSendEmailToGS2(gesuch)) {
@@ -458,6 +459,7 @@ public class MailServiceBean extends AbstractMailServiceBean implements
 				gesuch,
 				"InfoMahnung",
 				messageProvider,
+				true,
 				AntragStatus.values()
 			);
 		}

@@ -46,6 +46,20 @@ import {GesuchFormErrorMessageOverrides} from '../gesuch-form-error/gesuch-form-
 import {GesuchSharedFormLabel} from '../style/gesuch-shared-form-label';
 import {GesuchSharedFormStyleMaterialInputWrapper} from '../style/gesuch-shared-form-style-material-input-wrapper/gesuch-shared-form-style-material-input-wrapper';
 
+/**
+ * Number input for signal forms, formatted with a thousand separator (`1'000.5`).
+ *
+ * ```html
+ * <kib-gesuch-form-number-input [formField]="form.pensum" dataTest="pensum">
+ *     <span kibGesuchSharedFormLabelContent>
+ *         {{ 'PENSUM' | translate }}
+ *         <kib-tooltip>...</kib-tooltip>
+ *     </span>
+ * </kib-gesuch-form-number-input>
+ * ```
+ *
+ * Use `maximumDecimalDigits` to change the allowed decimals (default 2, `0` for integers).
+ */
 @Component({
     selector: 'kib-gesuch-form-number-input',
     imports: [
@@ -72,6 +86,8 @@ export class GesuchFormNumberInput implements FormValueControl<number | null> {
     touch = output<void>();
     /** translation keys per error kind, see {@link GesuchFormError} */
     errorMessageOverrides = input<GesuchFormErrorMessageOverrides>({});
+    /** set on the inner `<input>`, so Cypress' `cy.getByData()` finds it */
+    dataTest = input<string>();
 
     matcher: ErrorStateMatcher = {
         isErrorState: () => (this.errors()?.length ?? 0) > 0 && this.touched()

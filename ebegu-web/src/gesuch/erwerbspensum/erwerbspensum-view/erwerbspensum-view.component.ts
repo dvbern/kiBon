@@ -15,7 +15,14 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import {ChangeDetectionStrategy, Component, model, signal} from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    inject,
+    model,
+    signal
+} from '@angular/core';
+import {toSignal} from '@angular/core/rxjs-interop';
 import {
     applyWhen,
     disabled,
@@ -28,10 +35,16 @@ import {
 } from '@angular/forms/signals';
 import {MatError, MatFormField} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
-import {TranslateModule} from '@ngx-translate/core';
+import {TSBetreuungsangebotTyp} from '../../../models/enums/TSBetreuungsangebotTyp';
+import {TranslateModule, TranslateService} from '@ngx-translate/core';
+import {map} from 'rxjs';
 import {SharedModule} from '../../../app/shared/shared.module';
 import {GesuchFormError} from '../../shared/form/gesuch-form-error/gesuch-form-error';
 import {GesuchFormNumberInput} from '../../shared/form/gesuch-form-number-input/gesuch-form-number-input';
+import {
+    GesuchFormSelect,
+    GesuchFormSelectOption
+} from '../../shared/form/gesuch-form-select/gesuch-form-select';
 import {GesuchSharedFormLabel} from '../../shared/form/style/gesuch-shared-form-label';
 import {GesuchSharedFormLabelContent} from '../../shared/form/style/gesuch-shared-form-label-content';
 import {GesuchSharedFormStyleMaterialInputWrapper} from '../../shared/form/style/gesuch-shared-form-style-material-input-wrapper/gesuch-shared-form-style-material-input-wrapper';
@@ -42,6 +55,7 @@ import {KibTooltip} from '../../shared/kib-tooltip/kib-tooltip';
 import {KibBisherComponent} from '../../shared/kib-bisher/kib-bisher.component';
 import {BisherLabel} from '../../shared/kib-bisher/bisher-label';
 import {BisherValue} from '../../shared/kib-bisher/bisher-value';
+import {GesuchFormCheckbox} from '../../shared/form/gesuch-form-checkbox/gesuch-form-checkbox';
 
 @Component({
     selector: 'kib-gesuch-erwerbspensum-view',
@@ -51,6 +65,7 @@ import {BisherValue} from '../../shared/kib-bisher/bisher-value';
         GesuchPageHeadingComponent,
         GesuchPageLayoutComponent,
         GesuchFormNumberInput,
+        GesuchFormSelect,
         FormField,
         GesuchSharedFormLabelContent,
         GesuchSharedFormLabel,
@@ -62,7 +77,8 @@ import {BisherValue} from '../../shared/kib-bisher/bisher-value';
         KibTooltip,
         KibBisherComponent,
         BisherLabel,
-        BisherValue
+        BisherValue,
+        GesuchFormCheckbox
     ],
     templateUrl: './erwerbspensum-view.component.html',
     styleUrl: './erwerbspensum-view.component.scss',
@@ -75,11 +91,32 @@ export class ErwerbspensumViewComponent {
     isRequired = model(false);
     isDisabled = model(false);
 
+    private readonly translate = inject(TranslateService);
+    private readonly betreuungsangebotTypen = Object.values(
+        TSBetreuungsangebotTyp
+    );
+    betreuungsangebotOptions = toSignal(
+        this.translate.stream(this.betreuungsangebotTypen).pipe(
+            map((translations: Record<string, string>) =>
+                this.betreuungsangebotTypen.map(
+                    typ =>
+                        ({
+                            value: typ,
+                            label: translations[typ]
+                        }) satisfies GesuchFormSelectOption<TSBetreuungsangebotTyp>
+                )
+            )
+        ),
+        {initialValue: []}
+    );
+
     formModel = signal<PoCForm>({
         pensum: 0,
         zweitesPensum: 0,
         fehlerDemoPensum: null,
-        fehlerDemoEmail: ''
+        fehlerDemoEmail: '',
+        betreuungsangebot: null,
+        einverstanden: false
     });
     form = form(this.formModel, p => {
         applyWhen(
@@ -95,12 +132,38 @@ export class ErwerbspensumViewComponent {
         validate(p.pensum, () =>
             this.isInvalid() ? {kind: 'error', message: 'Some error'} : null
         );
+        applyWhen(
+            p.betreuungsangebot,
+            () => this.isRequired(),
+            p => required(p)
+        );
+        applyWhen(
+            p.betreuungsangebot,
+            () => this.isDisabled(),
+            p => disabled(p)
+        );
+        validate(p.betreuungsangebot, () =>
+            this.isInvalid() ? {kind: 'error', message: 'Some error'} : null
+        );
         required(p.zweitesPensum);
         required(p.fehlerDemoPensum);
         min(p.fehlerDemoPensum, 10);
         max(p.fehlerDemoPensum, 100);
         required(p.fehlerDemoEmail);
         strictEmail(p.fehlerDemoEmail);
+        applyWhen(
+            p.einverstanden,
+            () => this.isRequired(),
+            p => required(p)
+        );
+        applyWhen(
+            p.einverstanden,
+            () => this.isDisabled(),
+            p => disabled(p)
+        );
+        validate(p.einverstanden, () =>
+            this.isInvalid() ? {kind: 'error', message: 'Some error'} : null
+        );
     });
 }
 
@@ -109,4 +172,6 @@ interface PoCForm {
     zweitesPensum: number | null;
     fehlerDemoPensum: number | null;
     fehlerDemoEmail: string;
+    betreuungsangebot: TSBetreuungsangebotTyp | null;
+    einverstanden: boolean;
 }

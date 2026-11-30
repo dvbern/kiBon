@@ -13,4 +13,7 @@
 
     --color-primary-color: var(--primary-color);
     --color-primary-color-dark: var(--primary-color-dark);
+
+    /* error messages in the kiBon look (see legacy dv-error-messages) */
+    --color-form-error: rgb(221 44 0);
 }

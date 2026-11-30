@@ -41,7 +41,11 @@
             <input
                 type="checkbox"
                 [(ngModel)]="isInvalid"
-                (ngModelChange)="form.pensum().markAsTouched()"
+                (ngModelChange)="
+                    form.pensum().markAsTouched();
+                    form.betreuungsangebot().markAsTouched();
+                    form.einverstanden().markAsTouched()
+                "
                 id="is-invalid"
             />
             <label
@@ -73,6 +77,7 @@
         <kib-gesuch-form-number-input
             class="tw:mt-12 tw:block"
             [formField]="form.pensum"
+            dataTest="pensum"
         >
             <span kibGesuchSharedFormLabelContent>
                 Pensum
@@ -83,7 +88,37 @@
         </kib-gesuch-form-number-input>
     </fieldset>
 
-    <fieldset>
+    <fieldset class="tw:mt-4">
+        <h2>Select:</h2>
+        <kib-gesuch-form-select
+            class="tw:block tw:w-[62rem] tw:max-w-full"
+            [formField]="form.betreuungsangebot"
+            dataTest="betreuungsangebot"
+            [options]="betreuungsangebotOptions()"
+        >
+            <span kibGesuchSharedFormLabelContent>
+                {{ 'BETREUUNGSANGEBOT_WAEHLEN' | translate }}
+                <kib-tooltip>
+                    <div [innerHTML]="'TEST_TOOLTIP' | translate"></div>
+                </kib-tooltip>
+            </span>
+        </kib-gesuch-form-select>
+    </fieldset>
+    <fieldset class="tw:mt-4">
+        <h2>Checkbox</h2>
+        <kib-gesuch-form-checkbox
+            [formField]="form.einverstanden"
+            dataTest="einverstanden"
+        >
+            <span kibGesuchSharedFormLabelContent>
+                {{
+                    'FINANZIELLE_SITUATION_ZUSTIMMUNG_AUTOMATISCHE_PRUEFUNG'
+                        | translate
+                }}
+            </span>
+        </kib-gesuch-form-checkbox>
+    </fieldset>
+    <fieldset class="tw:mt-4">
         <h2>Number Input 2:</h2>
         <kib-gesuch-form-number-input [formField]="form.zweitesPensum">
             <span kibGesuchSharedFormLabelContent>Zweites Pensum</span>
