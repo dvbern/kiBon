@@ -23,7 +23,10 @@ import {
 import {getUser} from '@dv-e2e/helper';
 import {TestPeriode} from '@dv-e2e/types';
 import {MANDANTS} from '@models/mandant';
-import {UebersichtVersendeteMailsPO} from '../page-objects/admin/uebersichtVersendeteMails.po';
+import {UebersichtVersendeteMailsPO} from '@dv-e2e/page-objects';
+
+// Tests run against the latest Gesuchsperiode, which is the last TestPeriode
+const latestPeriode = TestPeriode[TestPeriode.length - 1];
 
 const adminUser = getUser('[1-Superadmin] Super User');
 
@@ -44,7 +47,7 @@ describe('Kibon - generate Tests for uebersichts Versendete Mails calls', () => 
         TestFaellePO.createOnlineTestfall({
             testFall: 'testfall-2',
             gemeinde: 'London',
-            periode: TestPeriode[0],
+            periode: latestPeriode,
             betreuungsstatus: 'verfuegt',
             besitzerin: '[5-GS] Jean Chambre'
         });
@@ -81,7 +84,7 @@ describe('Kibon - generate Tests for ubersicht Versendete Mails with Superadmin'
         TestFaellePO.createOnlineTestfall({
             testFall: 'testfall-1',
             gemeinde: 'London',
-            periode: TestPeriode[0],
+            periode: latestPeriode,
             betreuungsstatus: 'verfuegt',
             besitzerin: '[5-GS] Jean Chambre'
         });
@@ -89,6 +92,7 @@ describe('Kibon - generate Tests for ubersicht Versendete Mails with Superadmin'
         FallToolbarPO.getFallnummer().then(el$ => {
             fallnummer = el$.text();
             cy.visit('/#/uebersichtVersendeteMails');
+            filterMailsAndReloadUntilListed(fallnummer);
             UebersichtVersendeteMailsPO.getSentMailsSubject()
                 .should('contain.text', fallnummer)
                 .and('contain.text', validSearchText);
@@ -99,7 +103,7 @@ describe('Kibon - generate Tests for ubersicht Versendete Mails with Superadmin'
         TestFaellePO.createOnlineTestfall({
             testFall: 'testfall-1',
             gemeinde: 'London',
-            periode: TestPeriode[0],
+            periode: latestPeriode,
             betreuungsstatus: 'verfuegt',
             besitzerin: '[5-GS] Jean Chambre'
         });
@@ -110,7 +114,10 @@ describe('Kibon - generate Tests for ubersicht Versendete Mails with Superadmin'
                 var addresses: any[] = [];
                 UebersichtVersendeteMailsPO.getSortedMails().then(elements => {
                     addresses = Array.from(elements).map(el =>
-                        el.innerHTML.toLowerCase()
+                        el
+                            .querySelector('span')
+                            .textContent.trim()
+                            .toLowerCase()
                     );
                     let copy = addresses.filter(el => true);
                     addresses.sort();
@@ -138,10 +145,11 @@ describe('Kibon - generate Tests for ubersicht Versendete Mails with Superadmin'
     });
 
     it('should select Mail amount', () => {
-        UebersichtVersendeteMailsPO.getPaginatorMailUebersicht().click();
-        cy.wait(1500);
+        // force is needed since the touch target overlaps the select
+        UebersichtVersendeteMailsPO.getPaginatorMailUebersicht().click({
+            force: true
+        });
         UebersichtVersendeteMailsPO.getPaginatorAmountMailUebersicht().click();
-        cy.wait(1500);
         UebersichtVersendeteMailsPO.getSentMailsSubject().should(
             'have.length.within',
             10,
@@ -158,3 +166,31 @@ describe('Kibon - generate Tests for ubersicht Versendete Mails with Superadmin'
         );
     });
 });
+
+/**
+ * The mail of a Verfügung is sent asynchronously and the list is only loaded once,
+ * so retrying assertions alone never see it. Filter the list by the Fallnummer, and
+ * reload (which resets the filter) until the mail of the given Fall is listed
+ * (bounded, the final assertion in the test reports a failure).
+ */
+function filterMailsAndReloadUntilListed(
+    fallnummer: string,
+    attemptsLeft = 40
+): void {
+    UebersichtVersendeteMailsPO.getSearchBarSentMails()
+        .clear()
+        .type(fallnummer);
+    cy.get('body').then($body => {
+        const listed = $body
+            .find('[data-test="sentMailsSubject"]')
+            .text()
+            .includes(fallnummer);
+        if (listed || attemptsLeft === 0) {
+            return;
+        }
+        // short pause between polls, the mail job runs periodically
+        cy.wait(1000);
+        cy.reload();
+        filterMailsAndReloadUntilListed(fallnummer, attemptsLeft - 1);
+    });
+}

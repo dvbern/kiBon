@@ -52,6 +52,7 @@ SET @gemeinde_london_adresse = UNHEX(REPLACE(UUID(), '-', ''));
 SET @gemeinde_london_institution_stammdaten_tagesschule = UNHEX(REPLACE(UUID(), '-', ''));
 SET @gemeinde_london_institution_stammdaten = UNHEX(REPLACE(UUID(), '-', ''));
 SET @gemeinde_london_eisntellungen_tagesschule = UNHEX(REPLACE(UUID(), '-', ''));
+SET @traegerschaft_kitas_tagis_stadt_bern = UNHEX(REPLACE('f9ddee82-81a1-4cda-b273-fb24e9299308', '-', ''));
 # Application properties
 UPDATE application_property SET value = 'true' WHERE name = 'DUMMY_LOGIN_ENABLED' AND mandant_id =  @bern_mandant_id;
 UPDATE application_property SET value = 'yellow' WHERE name = 'BACKGROUND_COLOR' AND mandant_id =  @bern_mandant_id;
@@ -457,12 +458,12 @@ UPDATE einstellung SET value = 'PAUSCHAL'      WHERE gesuchsperiode_id = @gesuch
 UPDATE einstellung SET value = 'true'          WHERE gesuchsperiode_id = @gesuchsperiode_26_27 AND einstellung_key = 'GEMEINDE_KONTINGENTIERUNG_ENABLED'															 AND gemeinde_id = @gemeinde_london;
 
 # Test-Institutionen erstellen
-call CreateTraegerschaft(UNHEX(REPLACE('f9ddee82-81a1-4cda-b273-fb24e9299308', '-', '')), 'Kitas & Tagis Stadt Bern', @bern_mandant_id, NULL, true);
+call CreateTraegerschaft(@traegerschaft_kitas_tagis_stadt_bern, 'Kitas & Tagis Stadt Bern', @bern_mandant_id, NULL, true);
 
 # Kita und Tagesfamilien
-INSERT IGNORE INTO institution (id, timestamp_erstellt, timestamp_mutiert, user_erstellt, user_mutiert, version, vorgaenger_id, name, mandant_id, traegerschaft_id, status, event_published) VALUES (UNHEX(REPLACE('1b6f476f-e0f5-4380-9ef6-836d688853a3', '-', '')), now(), now(), 'flyway', 'flyway', 0, null, 'Brünnen', UNHEX(REPLACE('e3736eb8-6eef-40ef-9e52-96ab48d8f220', '-', '')), UNHEX(REPLACE('f9ddee82-81a1-4cda-b273-fb24e9299308', '-', '')), 'AKTIV', false);
-INSERT IGNORE INTO institution (id, timestamp_erstellt, timestamp_mutiert, user_erstellt, user_mutiert, version, vorgaenger_id, name, mandant_id, traegerschaft_id, status, event_published) VALUES (UNHEX(REPLACE('3559c33b-1ca1-414d-b227-06affafa0dcd', '-', '')), now(), now(), 'flyway', 'flyway', 0, null, 'Tageseltern Bern', UNHEX(REPLACE('e3736eb8-6eef-40ef-9e52-96ab48d8f220', '-', '')), UNHEX(REPLACE('f9ddee82-81a1-4cda-b273-fb24e9299308', '-', '')), 'AKTIV', false);
-INSERT IGNORE INTO institution (id, timestamp_erstellt, timestamp_mutiert, user_erstellt, user_mutiert, version, vorgaenger_id, name, mandant_id, traegerschaft_id, status, event_published) VALUES (UNHEX(REPLACE('ab353df1-47ca-4618-b849-2265cf1c356a', '-', '')), now(), now(), 'flyway', 'flyway', 0, null, 'Weissenstein', UNHEX(REPLACE('e3736eb8-6eef-40ef-9e52-96ab48d8f220', '-', '')), UNHEX(REPLACE('f9ddee82-81a1-4cda-b273-fb24e9299308', '-', '')), 'AKTIV', false);
+INSERT IGNORE INTO institution (id, timestamp_erstellt, timestamp_mutiert, user_erstellt, user_mutiert, version, vorgaenger_id, name, mandant_id, traegerschaft_id, status, event_published) VALUES (UNHEX(REPLACE('1b6f476f-e0f5-4380-9ef6-836d688853a3', '-', '')), now(), now(), 'flyway', 'flyway', 0, null, 'Brünnen', UNHEX(REPLACE('e3736eb8-6eef-40ef-9e52-96ab48d8f220', '-', '')), @traegerschaft_kitas_tagis_stadt_bern, 'AKTIV', false);
+INSERT IGNORE INTO institution (id, timestamp_erstellt, timestamp_mutiert, user_erstellt, user_mutiert, version, vorgaenger_id, name, mandant_id, traegerschaft_id, status, event_published) VALUES (UNHEX(REPLACE('3559c33b-1ca1-414d-b227-06affafa0dcd', '-', '')), now(), now(), 'flyway', 'flyway', 0, null, 'Tageseltern Bern', UNHEX(REPLACE('e3736eb8-6eef-40ef-9e52-96ab48d8f220', '-', '')), @traegerschaft_kitas_tagis_stadt_bern, 'AKTIV', false);
+INSERT IGNORE INTO institution (id, timestamp_erstellt, timestamp_mutiert, user_erstellt, user_mutiert, version, vorgaenger_id, name, mandant_id, traegerschaft_id, status, event_published) VALUES (UNHEX(REPLACE('ab353df1-47ca-4618-b849-2265cf1c356a', '-', '')), now(), now(), 'flyway', 'flyway', 0, null, 'Weissenstein', UNHEX(REPLACE('e3736eb8-6eef-40ef-9e52-96ab48d8f220', '-', '')), @traegerschaft_kitas_tagis_stadt_bern, 'AKTIV', false);
 
 INSERT IGNORE INTO adresse (id, timestamp_erstellt, timestamp_mutiert, user_erstellt, user_mutiert, version, vorgaenger_id, gueltig_ab, gueltig_bis, gemeinde, hausnummer, land, organisation, ort, plz, strasse, zusatzzeile) VALUES (UNHEX(REPLACE('bc0cbf67-4a68-4e0e-8107-9316ee3f00a3', '-', '')), now(), now(), 'flyway', 'flyway', 0, null, '1000-01-01', '9999-12-31', null, '4', 'CH', 'Tageseltern Bern', 'Bern', '3005', 'Gasstrasse', null);
 INSERT IGNORE INTO adresse (id, timestamp_erstellt, timestamp_mutiert, user_erstellt, user_mutiert, version, vorgaenger_id, gueltig_ab, gueltig_bis, gemeinde, hausnummer, land, organisation, ort, plz, strasse, zusatzzeile) VALUES (UNHEX(REPLACE('9d743bc2-8731-47ff-a979-d4bb1d4203c0', '-', '')), now(), now(), 'flyway', 'flyway', 0, null, '1000-01-01', '9999-12-31', null, '5', 'CH', 'Weissenstein', 'Bern', '3007', 'Weberstrasse', null);
@@ -494,7 +495,7 @@ update gemeinde set angebotts = true, angebotfi = true, angebotbgtfo = true wher
 
 
 -- Tagesschule Gemeinde Paris
-call CreateInstitution(@gemeinde_paris_institution, @gemeinde_paris_institution_stammdaten, 'Tagesschule Paris', @bern_mandant_id, null, 'test@mailbucket.dvbern.ch', 'Paris', 3000, 'Pariser Strasse', 'TAGESSCHULE');
+call CreateInstitution(@gemeinde_paris_institution, @gemeinde_paris_institution_stammdaten, 'Tagesschule Paris', @bern_mandant_id, @traegerschaft_kitas_tagis_stadt_bern, 'test@mailbucket.dvbern.ch', 'Paris', 3000, 'Pariser Strasse', 'TAGESSCHULE');
 
 call CreateTagesschule(@gemeinde_paris, @bern_mandant_id, @gemeinde_paris_institution_stammdaten_tagesschule, @gemeinde_paris_institution_stammdaten);
 
@@ -506,7 +507,7 @@ call CreateTagesschuleModule(@gesuchsperiode_26_27, @gemeinde_paris_institution_
 
 
 -- Tagesschule Gemeinde London
-call CreateInstitution(@gemeinde_london_institution, @gemeinde_london_institution_stammdaten, 'Tageschule London', @bern_mandant_id, null, 'london@mailbucket.dvbern.ch', 'London', 3072, 'Londoner Strasse', 'TAGESSCHULE');
+call CreateInstitution(@gemeinde_london_institution, @gemeinde_london_institution_stammdaten, 'Tageschule London', @bern_mandant_id, @traegerschaft_kitas_tagis_stadt_bern, 'london@mailbucket.dvbern.ch', 'London', 3072, 'Londoner Strasse', 'TAGESSCHULE');
 
 call CreateTagesschule(@gemeinde_london, @bern_mandant_id, @gemeinde_london_institution_stammdaten_tagesschule, @gemeinde_london_institution_stammdaten);
 

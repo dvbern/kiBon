@@ -447,6 +447,7 @@ export class NewAntragListComponent
                     );
                 }
             });
+            this.changeDetectorRef.markForCheck();
         });
     }
 

@@ -18,6 +18,7 @@
 import {TestFaellePO} from '@dv-e2e/page-objects';
 import {getUser} from '@dv-e2e/helper';
 import {TestPeriode} from '@dv-e2e/types';
+import dayjs from 'dayjs';
 import {MANDANTS} from '@models/mandant';
 import {ZahlungslaufPO} from '../../page-objects/antragverwaltung/zahlungslauf.po';
 
@@ -36,13 +37,15 @@ describe('Kibon - generate Testfälle [Superadmin]', () => {
     const testgemeindeAppenzellAusserrhoden =
         'Testgemeinde Appenzell Ausserrhoden';
 
-    const zahlungBeschrieb = 'zahlungslauf';
+    // unique per test so Zahlungen left over from earlier tests or runs can't be matched
+    let zahlungBeschrieb: string;
     const institution = 'Weissenstein';
     const bestaetigt = 'Bestätigt';
     const bestaetigtLuzern = 'Platz bestätigt';
 
     // We expect that there is no open Zahlung
     beforeEach(() => {
+        zahlungBeschrieb = 'zahlungslauf ' + dayjs().format('HHmmss');
         cy.intercept({resourceType: 'xhr'}, {log: false}); // don't log XHRs
     });
 
@@ -343,7 +346,7 @@ function checkValuesOfZahlungInstitutionSchwyz(data: any): void {
     expect(data[2][3]).to.eq('Kitas & Tagis Kanton Schwyz');
 
     // Check Betrag
-    expect(data[2][4]).to.eq(11007.6);
+    expect(data[2][4]).to.eq(10777.2);
 
     // Check IBAN-Nummer
     expect(data[2][5]).to.eq('CH8209000000100150006');

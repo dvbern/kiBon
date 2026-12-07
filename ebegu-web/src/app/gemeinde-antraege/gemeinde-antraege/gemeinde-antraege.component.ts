@@ -162,6 +162,7 @@ export class GemeindeAntraegeComponent implements OnInit {
                 this.gesuchsperioden = result;
                 // init filtered GS for Ferienbetreuungen
                 this.updateGesuchsperioden();
+                this.cd.markForCheck();
             });
         this.initAntragTypes();
         this.checkDeleteAllPossible$();
@@ -231,6 +232,7 @@ export class GemeindeAntraegeComponent implements OnInit {
                 if (gemeinden.length === 1) {
                     this.formGroup.controls.gemeinde.setValue(gemeinden[0].id);
                 }
+                this.cd.markForCheck();
             },
             err => {
                 const msg = this.translate.instant('ERR_GEMEINDEN_LADEN');
@@ -438,6 +440,7 @@ export class GemeindeAntraegeComponent implements OnInit {
                         this.creatableTypes[0]
                     );
                 }
+                this.cd.markForCheck();
             },
             error => {
                 LOG.error(error);

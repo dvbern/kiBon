@@ -34,7 +34,11 @@ describe('Einladung einer Gemeinde und Ausfüllen der Stammdaten durch Mandant',
         cy.visit('/#/');
     });
 
-    it('should be possible to invite gemeinde as sb mandant', () => {
+    // this flow is currently not automatable. The invitation process
+    // (invited admin registering and activating their account) cannot be
+    // automated for testing, so a freshly invited Gemeinde has no active users
+    // and the required "Standardverantwortliche" cannot be selected.
+    it.skip('should be possible to invite gemeinde as sb mandant', () => {
         MainNavigationPO.getMenuButton().click();
         MainNavigationPO.getGemeindenLink().click();
 

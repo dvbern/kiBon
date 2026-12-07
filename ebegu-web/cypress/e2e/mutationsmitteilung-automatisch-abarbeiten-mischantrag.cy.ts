@@ -28,12 +28,19 @@ import {
     TestFaellePO,
     VerfuegenPO
 } from '@dv-e2e/page-objects';
-import {getDateInPeriode, getPeriodeYears, getUser} from '@dv-e2e/helper';
+import {
+    getAlternativdatumBeforePeriode,
+    getDateInPeriode,
+    getUser
+} from '@dv-e2e/helper';
 import {TestPeriode} from '@dv-e2e/types';
 import {MANDANTS} from '@models/mandant';
 import {PosteingangPO} from '../page-objects/antrag/posteingang.po';
 import {SidenavPO} from '../page-objects/antrag/sidenav.po';
 import {VerfuegungPO} from '../page-objects/antrag/verfuegung.po';
+
+// Tests run against the latest Gesuchsperiode, which is the last TestPeriode
+const latestPeriode = TestPeriode[TestPeriode.length - 1];
 
 describe('Kibon - Testet das Feature der automatischen Abarbeitung von Mutationsmitteilungen, KIBON-3240', () => {
     const superAdmin = getUser('[1-Superadmin] Super User');
@@ -56,14 +63,14 @@ describe('Kibon - Testet das Feature der automatischen Abarbeitung von Mutations
         TestFaellePO.createOnlineTestfall({
             testFall: 'testfall-1',
             gemeinde: 'Paris',
-            periode: TestPeriode[0],
+            periode: latestPeriode,
             betreuungsstatus: 'bestaetigt',
             besitzerin: '[5-GS] Heinrich Müller'
         });
         cy.login('[5-GS] Heinrich Müller');
         cy.visit('/#/dossier/gesuchstellerDashboard');
         GesuchstellendeDashboardPO.getAntragBearbeitenButton(
-            TestPeriode[0]
+            latestPeriode
         ).click();
         cy.waitForRequest(
             'GET',
@@ -120,7 +127,7 @@ describe('Kibon - Testet das Feature der automatischen Abarbeitung von Mutations
             SidenavPO.goTo('GESUCH_ERSTELLEN');
             cy.waitForRequest('PUT', '**/gesuche', () => {
                 AntragCreationPO.getAlternativdatum().type(
-                    `01.07.${getPeriodeYears(TestPeriode[0]).anfang}`
+                    getAlternativdatumBeforePeriode(latestPeriode)
                 );
                 NavigationPO.saveAndGoNext();
             });
@@ -177,7 +184,7 @@ describe('Kibon - Testet das Feature der automatischen Abarbeitung von Mutations
             SidenavPO.goTo('VERFUEGEN');
             VerfuegenPO.getBetreuungsstatus(0, 2).click();
             VerfuegungPO.getAllTarife().should('have.length', 1);
-            VerfuegungPO.getVerfuegterTarif(0).should('have.text', '1.87');
+            VerfuegungPO.getVerfuegterTarif(0).should('have.text', '1.34');
         }
 
         // !!! AS SB BG GEMEINDE !!!
@@ -227,14 +234,14 @@ describe('Kibon - Testet das Feature der automatischen Abarbeitung von Mutations
                 {waitOptions: {timeout: 40000}}
             );
 
-            cy.waitForRequest('GET', '**/benutzer/TsOrGemeinde/*', () => {
-                cy.get<string>('@fallNummer').then(fallNummer => {
-                    MitteilungenResultDialogPO.getAutomatischVerfuegteMitteilungForFall(
-                        fallNummer
-                    )
-                        .invoke('removeAttr', 'target')
-                        .click();
-                });
+            // No request wait here: the Benutzer list is cached by the app and
+            // not requested again; the following assertions retry until loaded
+            cy.get<string>('@fallNummer').then(fallNummer => {
+                MitteilungenResultDialogPO.getAutomatischVerfuegteMitteilungForFall(
+                    fallNummer
+                )
+                    .invoke('removeAttr', 'target')
+                    .click();
             });
 
             SidenavPO.getGesuchStatus().should('have.text', 'Verfügt');
@@ -245,7 +252,7 @@ describe('Kibon - Testet das Feature der automatischen Abarbeitung von Mutations
             );
             VerfuegenPO.getVerfuegung(0, 2).click();
             VerfuegungPO.getAllTarife().should('have.length', 1);
-            VerfuegungPO.getVerfuegterTarif(0).should('have.text', '1.87');
+            VerfuegungPO.getVerfuegterTarif(0).should('have.text', '1.34');
         }
 
         // NEUE MUTATION ERÖFFNEN
@@ -261,7 +268,7 @@ describe('Kibon - Testet das Feature der automatischen Abarbeitung von Mutations
                 () => {
                     AntragCreationPO.getEingangsdatum()
                         .find('input')
-                        .type(getDateInPeriode(TestPeriode[0], 1, 12));
+                        .type(getDateInPeriode(latestPeriode, 1, 12));
                     NavigationPO.getSaveAndNextButton()
                         .contains('Erstellen')
                         .click();
@@ -277,7 +284,7 @@ describe('Kibon - Testet das Feature der automatischen Abarbeitung von Mutations
             );
             VerfuegenPO.getVerfuegung(0, 2).click();
             VerfuegungPO.getAllTarife().should('have.length', 1);
-            VerfuegungPO.getVerfuegterTarif(0).should('have.text', '1.87');
+            VerfuegungPO.getVerfuegterTarif(0).should('have.text', '1.34');
         }
     });
 });

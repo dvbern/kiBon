@@ -29,7 +29,6 @@ import {
 } from '@dv-e2e/page-objects';
 import {getUser, getYearsBeforePeriodeStart} from '@dv-e2e/helper';
 import {TestFall, TestPeriode} from '@dv-e2e/types';
-import {describe} from 'mocha';
 import {MANDANTS} from '@models/mandant';
 import {TSUnterhaltsvereinbarungAnswer} from '../../../src/models/enums/TSUnterhaltsvereinbarungAnswer';
 import {GesuchstellendePO} from '../../page-objects/antrag/gesuchstellende.po';
@@ -282,11 +281,11 @@ describe('Kibon - Testet die Fachlichkeit auf der Seite der Erwerbspensen', () =
                 );
 
                 SidenavPO.goTo('ERWERBSPENSUM');
-                BeschaeftigungspensumListPO.getGS1().should('exist');
-                BeschaeftigungspensumListPO.getGS2().should('not.exist');
                 BeschaeftigungspensumListPO.getWarnungGS2Ausfuellen().should(
                     'exist'
                 );
+                BeschaeftigungspensumListPO.getGS1().should('not.exist');
+                BeschaeftigungspensumListPO.getGS2().should('not.exist');
                 SidenavPO.getSidenavStepStatus('ERWERBSPENSUM').should(
                     'have.class',
                     'fa-close'

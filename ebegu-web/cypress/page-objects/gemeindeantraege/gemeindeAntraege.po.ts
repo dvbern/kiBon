@@ -34,7 +34,7 @@ const filterGemeindeAntrageByPeriode = (periode: TestPeriode) => {
     cy.waitForRequest('GET', '**/gemeindeantrag', () => {
         GemeindeAntraegePO.getPeriodeOption(periode).click();
     });
-    cy.getByData('antrag-entry#undefined').click();
+    cy.get('[data-test^="antrag-entry#"]').first().click();
 };
 
 const checkInstitutionValue = (

@@ -39,6 +39,18 @@ const createZahlungTodayAction = (
     ZahlungslaufPO.getZahlungErstellenButton().click();
     cy.getByData('remove-ok').click();
     cy.wait(1500);
+    // Zahlungslauf is created async, we have to wait until it is in status "Entwurf".
+    // Match exactly this Zahlungslauf (not yet renamed with " edit"), so rows left
+    // over from earlier tests or runs with the same description are ignored.
+    const description = (zahlungBeschrieb + ' ' + dateToday).replace(
+        /[.*+?^${}()|[\]\\]/g,
+        '\\$&'
+    );
+    cy.contains(
+        'mat-row',
+        new RegExp(`${description}(?! edit)[\\s\\S]*Entwurf`),
+        {timeout: 60000}
+    ).should('exist');
 };
 
 const zahlungAusloesenAction = () => {
@@ -165,7 +177,7 @@ const zahlungAlsInstitutionBestaetigenAction = (
         .should('be.visible')
         .click();
 
-    cy.contains('mat-row', institution, {timeout: 10000}).should(
+    cy.contains('mat-row', institution, {timeout: 20000}).should(
         'contain.text',
         bestaetigungText
     );

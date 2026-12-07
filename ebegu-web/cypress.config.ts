@@ -48,12 +48,6 @@ export default defineConfig({
                     launchOptions.args.push('--force-device-scale-factor=1');
                 }
 
-                if (browser.name === 'electron' && browser.isHeadless) {
-                    // might not work on CI for some reason
-                    launchOptions.preferences.width = width;
-                    launchOptions.preferences.height = height;
-                }
-
                 if (browser.name === 'firefox' && browser.isHeadless) {
                     launchOptions.args.push(`--width=${width}`);
                     launchOptions.args.push(`--height=${height}`);
@@ -66,7 +60,9 @@ export default defineConfig({
 
         projectId: 'ebegu-web',
         defaultCommandTimeout: 8000,
-        experimentalStudio: true,
+        // TODO KIBON-4657: remove once specs pass on native network interception
+        forceHttp1: true,
+        keystrokeDelay: 10,
         viewportWidth: 1920,
         viewportHeight: 1080,
         baseUrl,
@@ -86,10 +82,8 @@ export default defineConfig({
             runMode: 0,
             // Configure retry attempts for `cypress open`
             openMode: 0
-        },
-        experimentalMemoryManagement: true
+        }
     },
     scrollBehavior: 'nearest',
-    chromeWebSecurity: false,
-    allowCypressEnv: false
+    chromeWebSecurity: false
 });

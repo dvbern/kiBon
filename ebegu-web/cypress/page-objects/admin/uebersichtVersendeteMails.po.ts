@@ -32,11 +32,11 @@ const getSearchBarSentMails = () => {
 };
 
 const getPaginatorMailUebersicht = () => {
-    return cy.get('#mat-select-value-1');
+    return cy.getByData('mail-paginator').find('mat-select');
 };
 
 const getPaginatorAmountMailUebersicht = () => {
-    return cy.get('#mat-option-1');
+    return cy.contains('mat-option', '25');
 };
 
 const getNextMailsInTable = () => {

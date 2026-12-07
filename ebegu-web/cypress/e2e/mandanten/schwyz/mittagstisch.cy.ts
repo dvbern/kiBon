@@ -17,16 +17,18 @@
 
 import {
     AntragBetreuungPO,
+    AntragCreationPO,
     ConfirmDialogPO,
     DossierToolbarPO,
     FreigabePO,
     MitteilungenPO,
+    NavigationPO,
     SidenavPO,
     TestFaellePO,
     VerfuegenPO,
     VerfuegungPO
 } from '@dv-e2e/page-objects';
-import {getUser} from '@dv-e2e/helper';
+import {getAlternativdatumBeforePeriode, getUser} from '@dv-e2e/helper';
 import {
     GemeindeTestFall,
     TestGesuchstellende,
@@ -43,6 +45,7 @@ describe('Mittagstisch Anmeldung', () => {
         '[3-SB-Trägerschaft-Kitas-StadtBern] Agnes Krause'
     );
     const gemeinde: GemeindeTestFall = 'Testgemeinde Schwyz';
+    const periode = TestPeriode[0];
 
     it('should be possible to make and verfuegen a mittagstisch anmeldung', () => {
         cy.changeMandant(MANDANTS.SCHWYZ);
@@ -54,7 +57,7 @@ describe('Mittagstisch Anmeldung', () => {
             betreuungsstatus: 'warten',
             besitzerin: besitzerin,
             gemeinde,
-            periode: TestPeriode[0]
+            periode
         });
         SidenavPO.getGesuchsDaten()
             .then(el$ => el$.data('antrags-id'))
@@ -65,9 +68,13 @@ describe('Mittagstisch Anmeldung', () => {
         cy.changeLogin(userGS);
         openGesuchInBetreuungen(antragIdAlias);
         AntragBetreuungPO.getBetreuungLoeschenButton(0, 0).click();
-        ConfirmDialogPO.getDvLoadingConfirmButton().click();
-        AntragBetreuungPO.getBetreuungLoeschenButton(0, 1).click();
-        ConfirmDialogPO.getDvLoadingConfirmButton().click();
+        cy.waitForRequest('DELETE', '**/betreuungen/**', () => {
+            ConfirmDialogPO.getDvLoadingConfirmButton().click();
+        });
+        AntragBetreuungPO.getBetreuungLoeschenButton(0, 0).click();
+        cy.waitForRequest('DELETE', '**/betreuungen/**', () => {
+            ConfirmDialogPO.getDvLoadingConfirmButton().click();
+        });
         AntragBetreuungPO.getBetreuungErstellenButton(0).click();
         AntragBetreuungPO.fillMittagstischBetreuungsForm(
             'withSchwyz',
@@ -94,7 +101,18 @@ describe('Mittagstisch Anmeldung', () => {
         // SACHBEARBEITER
         cy.changeLogin(userSB);
         openGesuchInFreigabeSchwyz(antragIdAlias);
-        SidenavPO.goTo('VERFUEGEN');
+        // set the Alternativdatum before the periode starts
+        SidenavPO.goTo('GESUCH_ERSTELLEN');
+        cy.waitForRequest('PUT', '**/gesuche', () => {
+            AntragCreationPO.getAlternativdatum()
+                .find('input')
+                .type(getAlternativdatumBeforePeriode(periode));
+            NavigationPO.saveAndGoNext();
+        });
+        cy.url().should('include', '/familiensituation-sz');
+        cy.waitForRequest('GET', '**/verfuegung/calculate/**', () => {
+            SidenavPO.goTo('VERFUEGEN');
+        });
         verfuegen();
 
         // TRAEGERSCHAFT

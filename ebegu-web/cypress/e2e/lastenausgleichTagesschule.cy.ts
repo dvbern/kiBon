@@ -11,11 +11,15 @@ import {MANDANTS} from '@models/mandant';
 import {GemeindeAntraegePO} from '../page-objects/gemeindeantraege';
 import {LastenausgleichTagesschulePo} from '../page-objects/gemeindeantraege/lastenausgleichTagesschule.po';
 
+const latestPeriode = TestPeriode[TestPeriode.length - 1];
+
 describe('Kibon - Lastenausgleich Tagesschule', () => {
     const adminUser = getUser('[1-Superadmin] Super User');
     const userSBMandant = getUser('[2-SB-Kanton-Bern] Benno Röthlisberger');
     const userSBGemeinde = getUser('[6-P-SB-Gemeinde] Stefan Wirth');
-    const userSBInstitution = getUser('[3-SB-TS-Paris] Charlotte Gainsbourg');
+    const userSBInstitution = getUser(
+        '[3-SB-Trägerschaft-Kitas-StadtBern] Agnes Krause'
+    );
 
     before(() => {
         cy.changeMandant(MANDANTS.BERN);
@@ -62,7 +66,7 @@ describe('Kibon - Lastenausgleich Tagesschule', () => {
         cy.visit('/#/gemeinde-antraege');
         cy.getByData('gemeindeantraege-typ-tabelle').click();
         cy.getByData('LASTENAUSGLEICH_TAGESSCHULEN').click();
-        GemeindeAntraegePO.filterGemeindeAntrageByPeriode(TestPeriode[0]);
+        GemeindeAntraegePO.filterGemeindeAntrageByPeriode(latestPeriode);
         cy.getByData('angaben-gemeinde-nein').click();
         cy.wait(1500);
         cy.getByData('gemeinde-antraege-antrag-erstellen').click();
@@ -80,10 +84,10 @@ describe('Kibon - Lastenausgleich Tagesschule', () => {
     it('should create Gemeinde antrag', () => {
         cy.login(userSBInstitution);
         cy.visit('/#/gemeinde-antraege');
-        GemeindeAntraegePO.filterGemeindeAntrageByPeriode(TestPeriode[0]);
+        GemeindeAntraegePO.filterGemeindeAntrageByPeriode(latestPeriode);
         cy.getByData('institutionName,status').click();
         cy.getByData('anzahl-kinder-woche').clear().type('17');
-        cy.getByData('anzahl-kinder-basisstufe-woche').clear().type('3');
+        cy.getByData('anzahl-kinder-basisstufe-woche').clear().type('0');
         cy.getByData('anzahl-kinder-kindergarten-woche').clear().type('6');
         cy.getByData('anzahl-kinder-primar-woche').clear().type('4');
         cy.getByData('anzahl-kinder-sekundar-woche').clear().type('4');
@@ -112,7 +116,7 @@ describe('Kibon - Lastenausgleich Tagesschule', () => {
     it('should change Tagesschulanmeldung frage', () => {
         cy.login(adminUser);
         cy.visit('/#/gemeinde-antraege');
-        GemeindeAntraegePO.filterGemeindeAntrageByPeriode(TestPeriode[0]);
+        GemeindeAntraegePO.filterGemeindeAntrageByPeriode(latestPeriode);
         cy.getByData('tagesschulanmeldungen-erfassen')
             .contains('Ja')
             .click({force: true});
@@ -125,7 +129,7 @@ describe('Kibon - Lastenausgleich Tagesschule', () => {
         TestFaellePO.createPapierTestfall({
             testFall: 'testfall-2',
             gemeinde: 'Paris',
-            periode: TestPeriode[0],
+            periode: latestPeriode,
             betreuungsstatus: 'warten'
         });
         SidenavPO.goTo('BETREUUNG');
@@ -151,7 +155,7 @@ describe('Kibon - Lastenausgleich Tagesschule', () => {
     it('should aus kibon berechnen', () => {
         cy.login(userSBInstitution);
         cy.visit('/#/gemeinde-antraege');
-        GemeindeAntraegePO.filterGemeindeAntrageByPeriode(TestPeriode[0]);
+        GemeindeAntraegePO.filterGemeindeAntrageByPeriode(latestPeriode);
         cy.getByData('institutionName,status').click();
         cy.getByData('lats-durch-kibon-ausfuellen').click();
         FreigabePO.getConfirmButton().click();
@@ -189,7 +193,7 @@ describe('Kibon - Lastenausgleich Tagesschule', () => {
     it('should check tagesschule formular', () => {
         cy.login(userSBGemeinde);
         cy.visit('/#/gemeinde-antraege');
-        GemeindeAntraegePO.filterGemeindeAntrageByPeriode(TestPeriode[0]);
+        GemeindeAntraegePO.filterGemeindeAntrageByPeriode(latestPeriode);
         LastenausgleichTagesschulePo.getSideNav('ANGABEN_TAGESSCHULEN');
         cy.getByData('institutionName,status').contains('In Prüfung');
         cy.getByData('institutionName,status').click();
@@ -214,7 +218,7 @@ describe('Kibon - Lastenausgleich Tagesschule', () => {
     it('should fill out gemeinde antrag', () => {
         cy.login(userSBGemeinde);
         cy.visit('/#/gemeinde-antraege');
-        GemeindeAntraegePO.filterGemeindeAntrageByPeriode(TestPeriode[0]);
+        GemeindeAntraegePO.filterGemeindeAntrageByPeriode(latestPeriode);
         cy.getByData('bedarf-tagesschulangebot-abeklaert')
             .contains('Ja')
             .click({force: true});
@@ -277,6 +281,7 @@ describe('Kibon - Lastenausgleich Tagesschule', () => {
             .click({force: true});
         cy.wait(1500);
         LastenausgleichTagesschulePo.getAngabengemeindeAbschliessen();
+        cy.url().should('include', '/freigabe');
         SidenavPO.getLATSSidenavStepStatus('ANGABEN_GEMEINDE').should(
             'have.class',
             'fa-check'
@@ -294,7 +299,7 @@ describe('Kibon - Lastenausgleich Tagesschule', () => {
     it('should check antrag', () => {
         cy.login(userSBMandant);
         cy.visit('/#/gemeinde-antraege');
-        GemeindeAntraegePO.filterGemeindeAntrageByPeriode(TestPeriode[0]);
+        GemeindeAntraegePO.filterGemeindeAntrageByPeriode(latestPeriode);
         GemeindeAntraegePO.checkInstitutionValue(
             '6500',
             'einnahmen-elterngebuehren-ohne-verpflegung',
@@ -311,7 +316,7 @@ describe('Kibon - Lastenausgleich Tagesschule', () => {
     it('should antrag ueberarbeiten und freigeben', () => {
         cy.login(userSBGemeinde);
         cy.visit('/#/gemeinde-antraege');
-        GemeindeAntraegePO.filterGemeindeAntrageByPeriode(TestPeriode[0]);
+        GemeindeAntraegePO.filterGemeindeAntrageByPeriode(latestPeriode);
         LastenausgleichTagesschulePo.getAngabengemeindeAbschliessen();
         GemeindeAntraegePO.freigabeGemeindeAntragKanton();
     });
@@ -319,18 +324,43 @@ describe('Kibon - Lastenausgleich Tagesschule', () => {
     it('should check LATS as SB Mandant', () => {
         cy.login(userSBMandant);
         cy.visit('/#/gemeinde-antraege');
-        GemeindeAntraegePO.filterGemeindeAntrageByPeriode(TestPeriode[0]);
+        GemeindeAntraegePO.filterGemeindeAntrageByPeriode(latestPeriode);
         cy.getByData('gemeinde-antrag-angaben-korrigieren').click();
         LastenausgleichTagesschulePo.getAngabengemeindeAbschliessen();
+        cy.url().should('include', '/freigabe');
         LastenausgleichTagesschulePo.getSideNav('ANGABEN_TAGESSCHULEN');
         cy.getByData('institutionName,status,kontrollfragenOk').click();
         cy.getByData('anzahl-kinder-basisstufe-woche').should('be.disabled');
         LastenausgleichTagesschulePo.getSideNav('FREIGABE');
         cy.getByData('freigabe-geprueft-von-kanton').click();
-        cy.getByData('container.confirm').click();
-        SidenavPO.getLATSSidenavStepStatus('FREIGABE').should(
-            'have.class',
-            'fa-check'
-        );
+        cy.waitForRequest('PUT', '**/lats/gemeinde/geprueft', () => {
+            cy.getByData('container.confirm').click();
+        });
+        // The app randomly selects some Anträge for a Zweitprüfung (property
+        // LASTENAUSGLEICH_TAGESSCHULEN_ANTEIL_ZWEITPRUEFUNG_*). In that case an info
+        // dialog is shown and the step stays open, otherwise the step is done.
+        // Wait for whichever outcome shows up, then assert the matching branch.
+        cy.get('body').should($body => {
+            const zweitpruefungDialog =
+                $body.find('[data-test="label-ok"]').length > 0;
+            const stepDone = $body
+                .find('[data-test="LATS-sidenav.FREIGABE"]')
+                .siblings('span')
+                .first()
+                .hasClass('fa-check');
+            expect(zweitpruefungDialog || stepDone).to.eq(true);
+        });
+        cy.get('body').then($body => {
+            const selectedForZweitpruefung =
+                $body.find('[data-test="label-ok"]').length > 0;
+            if (selectedForZweitpruefung) {
+                cy.getByData('label-ok').click();
+            } else {
+                SidenavPO.getLATSSidenavStepStatus('FREIGABE').should(
+                    'have.class',
+                    selectedForZweitpruefung ? 'fa-pencil' : 'fa-check'
+                );
+            }
+        });
     });
 });

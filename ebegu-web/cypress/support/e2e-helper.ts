@@ -1,3 +1,4 @@
+import moment from 'moment';
 import type {TestPeriode, User} from './types';
 
 export function checkAuthenticated(
@@ -63,6 +64,14 @@ export const getPeriodeYears = (
 // '01.08.YYYY' — first day of the periode
 export const getPeriodeStart = (periode: TestPeriode): string =>
     `01.08.${getPeriodeYears(periode).anfang}`;
+
+// dd.MM.yyyy first day of the month before the periode starts (e.g. '01.07.2025'),
+// used as Alternativdatum so the Gesuch is valid from the very beginning of the periode
+export const getAlternativdatumBeforePeriode = (periode: TestPeriode): string =>
+    moment(getPeriodeStart(periode), 'DD.MM.YYYY')
+        .subtract(1, 'month')
+        .startOf('month')
+        .format('DD.MM.YYYY');
 
 // '31.07.YYYY' — last day of the periode
 export const getPeriodeEnd = (periode: TestPeriode): string =>

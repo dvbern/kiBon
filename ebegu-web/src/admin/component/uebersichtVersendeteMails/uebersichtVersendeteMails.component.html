@@ -109,6 +109,7 @@
                 ></mat-row>
             </mat-table>
             <mat-paginator
+                data-test="mail-paginator"
                 [length]="totalResults()"
                 [pageSizeOptions]="[10, 25, 100]"
                 [pageIndex]="DEFAULT_PAGE"
